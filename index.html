@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Entrega de mamelucos</title>
+  <style>
+    :root {
+      --azul:        #1565c0;
+      --azul-dark:   #0d47a1;
+      --azul-light:  #e3f2fd;
+      --verde:       #2e7d32;
+      --rojo:        #c62828;
+      --naranja:     #e65100;
+      --gris-bg:     #f0f2f5;
+      --gris-borde:  #e0e0e0;
+      --gris-texto:  #757575;
+      --blanco:      #ffffff;
+      --sombra:      0 2px 12px rgba(0,0,0,0.10);
+      --sombra-fuerte: 0 8px 32px rgba(0,0,0,0.18);
+      --radio:       16px;
+      --radio-sm:    10px;
+      --tap:         48px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gris-bg);
+      color: #212121;
+      min-height: 100vh;
+      padding-bottom: 70px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ══════════════════════════════════════
+       HEADER
+    ══════════════════════════════════════ */
+    header {
+      background: var(--azul);
+      color: white;
+      padding: 16px 20px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .header-subtitle {
+      font-size: 0.78rem;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    /* Botones del header */
+    .header-acciones {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Botón icono redondo (Backup) */
+    .btn-icono-header {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: white;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.15rem;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-icono-header:active {
+      background: rgba(255,255,255,0.35);
+    }
+
+    /* Botón "Agregar" con texto en el header */
+    .btn-agregar-header {
+      background: white;
+      color: var(--azul);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .btn-agregar-header:active {
+      background: var(--azul-light);
+      transform: scale(0.96);
+    }
+
+    .btn-agregar-header .icono-mas {
+      font-size: 1.1rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Stats rápidas */
+    .header-stats {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ══════════════════════════════════════
+       BÚSQUEDA
+    ══════════════════════════════════════ */
+    .barra-busqueda {
+      padding: 12px 16px;
+      background: var(--blanco);
+      border-bottom: 1px solid var(--gris-borde);
+      position: sticky;
+      top: 108px;
+      z-index: 99;
+    }
+
+    .busqueda-input-wrap {
+      position: relative;
+    }
+
+    .busqueda-icono {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      color: var(--gris-texto);
+      pointer-events: none;
+    }
+
+    #inputBuscar {
+      width: 100%;
+      padding: 11px 16px 11px 42px;
+      border: 1.5px solid var(--gris-borde);
+      border-radius: 30px;
+      font-size: 0.95rem;
+      outline: none;
+      background: var(--gris-bg);
+      color: #212121;
+      transition: border 0.2s, background 0.2s;
+    }
+
+    #inputBuscar:focus {
+      border-color: var(--azul);
+      background: var(--blanco);
+    }
+
+    /* ══════════════════════════════════════
+       LISTA
+    ══════════════════════════════════════ */
+    #lista {
+      padding: 14px 14px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .vacio-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .vacio-icono    { font-size: 3.5rem; opacity: 0.4; }
+    .vacio-titulo   { font-size: 1.05rem; font-weight: 600; color: #9e9e9e; }
+    .vacio-subtitulo{ font-size: 0.88rem; color: #bdbdbd; }
+
+    /* ══════════════════════════════════════
+       CARD
+    ══════════════════════════════════════ */
+    .card {
+      background: var(--blanco);
+      border-radius: var(--radio);
+      box-shadow: var(--sombra);
+      overflow: hidden;
+      animation: slideIn 0.25s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-franja {
+      height: 5px;
+      background: linear-gradient(90deg, var(--azul), #42a5f5);
+    }
+
+    .card-cuerpo { padding: 14px 16px 6px; }
+
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .card-nombre {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #212121;
+      line-height: 1.3;
+    }
+
+    .card-tags {
+      display: flex;
+      gap: 6px;
+      margin-top: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--azul-light);
+      color: var(--azul-dark);
+      border-radius: 20px;
+      padding: 3px 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .tag.talle {
+      background: #f3e5f5;
+      color: #6a1b9a;
+    }
+
+    .card-acciones { display: flex; gap: 4px; flex-shrink: 0; }
+
+    .btn-card {
+      width: var(--tap);
+      height: var(--tap);
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      background: transparent;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-card:active { transform: scale(0.9); }
+    .btn-card.editar:active  { background: var(--azul-light); }
+    .btn-card.editar  { color: var(--azul); }
+    .btn-card.eliminar { color: var(--rojo); }
+    .btn-card.eliminar:active { background: #ffebee; }
+
+    .card-divider {
+      height: 1px;
+      background: var(--gris-borde);
+      margin: 8px 0;
+    }
+
+    /* ══════════════════════════════════════
+       CONTADORES
+    ══════════════════════════════════════ */
+    .contadores-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 8px;
+    }
+
+    .contador-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+
+    .contador-row:last-child { border-bottom: none; }
+
+    .contador-label {
+      font-size: 0.88rem;
+      color: #555;
+      flex: 1;
+    }
+
+    .contador-ctrl {
+      display: flex;
+      align-items: center;
+      background: var(--gris-bg);
+      border-radius: 30px;
+      padding: 2px;
+    }
+
+    .btn-cnt {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--blanco);
+      color: var(--azul);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      transition: background 0.15s, transform 0.1s;
+      line-height: 1;
+    }
+
+    .btn-cnt:active {
+      background: var(--azul-light);
+      transform: scale(0.9);
+    }
+
+    .cnt-valor {
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 36px;
+      text-align: center;
+      color: var(--azul-dark);
+    }
+
+    /* ══════════════════════════════════════
+       BARRA INFERIOR
+    ══════════════════════════════════════ */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--blanco);
+      border-top: 1px solid var(--gris-borde);
+      display: flex;
+      z-index: 140;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.08);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .bottom-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 4px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: var(--gris-texto);
+      font-size: 0.7rem;
+      font-weight: 600;
+      gap: 3px;
+      transition: color 0.2s;
+      min-height: var(--tap);
+    }
+
+    .bottom-btn:active { color: var(--azul); }
+    .bottom-btn .icono { font-size: 1.4rem; line-height: 1; }
+    .bottom-btn.activo { color: var(--azul); }
+
+    /* ══════════════════════════════════════
+       MODALES — BASE
+    ══════════════════════════════════════ */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      justify-content: flex-end;
+      align-items: flex-end;
+    }
+
+    .modal-overlay.activo { display: flex; }
+
+    .modal {
+      background: var(--blanco);
+      border-radius: 24px 24px 0 0;
+      padding: 0 0 env(safe-area-inset-bottom);
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s cubic-bezier(0.34,1.2,0.64,1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: #ddd;
+      border-radius: 4px;
+      margin: 14px auto 0;
+    }
+
+    .modal-header {
+      padding: 16px 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-titulo {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #212121;
+    }
+
+    .btn-cerrar-modal {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gris-bg);
+      color: var(--gris-texto);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-cuerpo { padding: 20px; }
+
+    /* ── Campos ── */
+    .campo { margin-bottom: 18px; }
+
+    .campo label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gris-texto);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .campo input,
+    .campo select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--gris-borde);
+      border-radius: var(--radio-sm);
+      font-size: 1rem;
+      outline: none;
+      background: var(--blanco);
+      color: #212121;
+      transition: border 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .campo select {
+      /* background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 12 12'%3E%3Cpath fill='%23757575' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); */
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+    }
+
+    .campo input:focus,
+    .campo select:focus { border-color: var(--azul); }
+
+    .btn-primario {
+      width: 100%;
+      padding: 16px;
+      background: var(--azul);
+      color: white;
+      border: none;
+      border-radius: var(--radio-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 4px;
+    }
+
+    .btn-primario:active { background: var(--azul-dark); transform: scale(0.98); }
+
+    .btn-secundario {
+      width: 100%;
+      padding: 14px;
+      background: var(--gris-bg);
+      color: #555;
+      border: none;
+      border-radius: var(--radio-sm);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-secundario:active { background: #e0e0e0; }
+
+    /* ══════════════════════════════════════
+       MODAL LISTAS
+    ══════════════════════════════════════ */
+    .listas-tabs {
+      display: flex;
+      background: var(--gris-bg);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gris-texto);
+      transition: all 0.2s;
+    }
+
+    .tab.activo {
+      background: var(--blanco);
+      color: var(--azul);
+      box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    }
+
+    .lista-panel { display: none; }
+    .lista-panel.activo { display: block; }
+
+    .lista-panel h3 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--gris-texto);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .input-agregar-opcion {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .input-agregar-opcion input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1.5px solid var(--gris-borde);
+      border-radius: var(--radio-sm);
+      font-size: 0.95rem;
+      outline: none;
+      background: var(--blanco);
+    }
+
+    .input-agregar-opcion input:focus { border-color: var(--azul); }
+
+    .btn-agregar-opcion {
+      padding: 12px 16px;
+      background: var(--azul);
+      color: white;
+      border: none;
+      border-radius: var(--radio-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-agregar-opcion:active { background: var(--azul-dark); }
+
+    .opciones-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .opcion-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--gris-bg);
+      border-radius: var(--radio-sm);
+      padding: 12px 14px;
+    }
+
+    .opcion-item span { font-size: 0.95rem; color: #333; font-weight: 500; }
+
+    .btn-quitar-opcion {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #ffebee;
+      color: var(--rojo);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sin-opciones {
+      text-align: center;
+      color: #bdbdbd;
+      font-size: 0.9rem;
+      padding: 20px 0;
+    }
+
+    /* ══════════════════════════════════════
+       MODAL BACKUP
+    ══════════════════════════════════════ */
+    .backup-opcion {
+      background: var(--gris-bg);
+      border-radius: var(--radio);
+      padding: 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .backup-opcion:active { background: #e0e0e0; }
+
+    .backup-icono-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .backup-icono-wrap.verde   { background: #e8f5e9; }
+    .backup-icono-wrap.naranja { background: #fff3e0; }
+
+    .backup-texto h3 { font-size: 0.95rem; font-weight: 700; color: #212121; margin-bottom: 2px; }
+    .backup-texto p  { font-size: 0.8rem; color: var(--gris-texto); line-height: 1.4; }
+    .backup-info     { font-size: 0.8rem; color: var(--gris-texto); text-align: center; margin-top: 8px; }
+
+    /* ══════════════════════════════════════
+       ALERTAS
+    ══════════════════════════════════════ */
+    .alerta-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 400;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .alerta-overlay.activo { display: flex; }
+
+    .alerta {
+      background: var(--blanco);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+      width: 100%;
+      text-align: center;
+      animation: slideUp 0.25s ease;
+    }
+
+    .alerta-icono  { font-size: 2.5rem; margin-bottom: 10px; }
+    .alerta h3     { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; color: #212121; }
+    .alerta p      { color: var(--gris-texto); font-size: 0.9rem; line-height: 1.5; margin-bottom: 24px; }
+
+    .alerta-botones { display: flex; flex-direction: column; gap: 10px; }
+
+    .btn-alerta-confirmar {
+      padding: 15px;
+      border: none;
+      border-radius: var(--radio-sm);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-alerta-confirmar:active { opacity: 0.85; }
+    .btn-alerta-confirmar.rojo    { background: var(--rojo);    color: white; }
+    .btn-alerta-confirmar.naranja { background: var(--naranja); color: white; }
+
+    .btn-alerta-cancelar {
+      padding: 15px;
+      border: none;
+      border-radius: var(--radio-sm);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--gris-bg);
+      color: #555;
+    }
+
+    /* ══════════════════════════════════════
+       TOAST
+    ══════════════════════════════════════ */
+    #toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #323232;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 999;
+      opacity: 0;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    }
+
+    #toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.exito   { background: var(--verde); }
+    #toast.error   { background: var(--rojo); }
+
+    /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+    @media (min-width: 600px) {
+      #lista { max-width: 600px; margin: 0 auto; }
+      .barra-busqueda > * { max-width: 600px; margin: 0 auto; }
+
+      .modal-overlay { align-items: center; justify-content: center; }
+      .modal { border-radius: 24px; max-width: 480px; margin: 0 auto; max-height: 85vh; }
+
+      .alerta { border-radius: 24px; max-width: 380px; margin: 0 auto; }
+      .alerta-overlay { align-items: center; }
+    }
+
+    /* ══ TOGGLE CONTADORES ══ */
+    .card-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 2px;
+      cursor: pointer;
+      color: var(--azul);
+      font-size: 0.82rem;
+      font-weight: 600;
+      user-select: none;
+      border-top: 1px solid var(--gris-borde);
+      margin-top: 6px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-toggle-row:active { opacity: 0.6; }
+
+    .toggle-arrow {
+      display: inline-block;
+      font-style: normal;
+      transition: transform 0.3s ease;
+      font-size: 0.75rem;
+    }
+
+    .toggle-arrow.rotado { transform: rotate(180deg); }
+
+    /* Acordeón de contadores */
+    .contadores-wrap {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease;
+    }
+
+    .contadores-wrap.expandido {
+      max-height: 600px; /* mayor al alto máximo real */
+    }
+
+    /* ══ INDICADOR CONTADORES ACTIVOS ══ */
+    .card-indicador-activo {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff8e1;
+      color: #f57f17;
+      border: 1.5px solid #ffe082;
+      border-radius: 20px;
+      padding: 2px 9px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 8px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════ -->
+  <header>
+    <div class="header-top">
+      <div>
+        <h1>📋 Entrega de mamelucos</h1>
+        <div class="header-subtitle" id="subtituloHeader">Cargando...</div>
+      </div>
+
+      <!-- ✅ Botones en el header -->
+      <div class="header-acciones">
+        <button class="btn-icono-header" id="btnDescargar" title="Descargar lista">📄</button>
+        <button class="btn-icono-header" id="btnReiniciar" title="Reiniciar contadores">🔄</button>
+        <button class="btn-icono-header" id="btnBackup" title="Backup">💾</button>
+        <button class="btn-agregar-header" id="btnAgregar">
+          <span class="icono-mas">＋</span> Agregar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA DE BÚSQUEDA -->
+  <div class="barra-busqueda">
+    <div class="busqueda-input-wrap">
+      <span class="busqueda-icono">🔍</span>
+      <input type="search" id="inputBuscar" placeholder="Buscar por nombre o sector..." />
+    </div>
+  </div>
+
+  <!-- LISTA -->
+  <div id="lista"></div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <!-- BARRA INFERIOR -->
+  <nav class="bottom-bar">
+    <button class="bottom-btn activo" id="navoperarios">
+      <span class="icono">👥</span>operarios
+    </button>
+    <button class="bottom-btn" id="navListas">
+      <span class="icono">⚙️</span>Listas
+    </button>
+    <button class="bottom-btn" id="navBackupNav">
+      <span class="icono">💾</span>Backup
+    </button>
+  </nav>
+
+  <!-- ══════════════════════════════════════
+       MODAL: AGREGAR operario
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="modaloperario">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span class="modal-titulo">➕ Nuevo operario</span>
+        <button class="btn-cerrar-modal" id="btnCerraroperario">✕</button>
+      </div>
+      <div class="modal-cuerpo">
+        <div class="campo">
+          <label>Nombre *</label>
+          <input type="text" id="inputNombre" placeholder="Ingresar nombre"
+            autocomplete="off" autocorrect="off" autocapitalize="words" />
+        </div>
+        <div class="campo">
+          <label>Sector</label>
+          <select id="selectSector"></select>
+        </div>
+        <div class="campo">
+          <label>Talle</label>
+          <select id="selectTalle"></select>
+        </div>
+        <button class="btn-primario" id="btnGuardaroperario">Agregar operario</button>
+        <button class="btn-secundario" id="btnCancelaroperario">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MODAL: EDITAR operario
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalEditar">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span class="modal-titulo">✏️ Editar operario</span>
+        <button class="btn-cerrar-modal" id="btnCerrarEditar">✕</button>
+      </div>
+      <div class="modal-cuerpo">
+        <div class="campo">
+          <label>Nombre *</label>
+          <input type="text" id="editNombre" placeholder="Ingresar nombre"
+            autocomplete="off" autocorrect="off" autocapitalize="words" />
+        </div>
+        <div class="campo">
+          <label>Sector</label>
+          <select id="editSector"></select>
+        </div>
+        <div class="campo">
+          <label>Talle</label>
+          <select id="editTalle"></select>
+        </div>
+        <button class="btn-primario" id="btnGuardarEditar">Guardar cambios</button>
+        <button class="btn-secundario" id="btnCancelarEditar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MODAL: GESTIONAR LISTAS
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalListas">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span class="modal-titulo">⚙️ Gestionar Listas</span>
+        <button class="btn-cerrar-modal" id="btnCerrarListas">✕</button>
+      </div>
+      <div class="modal-cuerpo">
+        <div class="listas-tabs">
+          <button class="tab activo" id="tabSector" onclick="cambiarTab('sector')">📂 Sectores</button>
+          <button class="tab"        id="tabTalle"  onclick="cambiarTab('talle')">👕 Talles</button>
+        </div>
+        <div class="lista-panel activo" id="panelSector">
+          <h3>Nuevo sector</h3>
+          <div class="input-agregar-opcion">
+            <input type="text" id="inputNuevoSector" placeholder="Ingresar sector" />
+            <button class="btn-agregar-opcion" onclick="agregarOpcion('sector')">+ Agregar</button>
+          </div>
+          <div class="opciones-lista" id="listaSectores"></div>
+        </div>
+        <div class="lista-panel" id="panelTalle">
+          <h3>Nuevo talle</h3>
+          <div class="input-agregar-opcion">
+            <input type="text" id="inputNuevoTalle" placeholder="Ingresar talle" />
+            <button class="btn-agregar-opcion" onclick="agregarOpcion('talle')">+ Agregar</button>
+          </div>
+          <div class="opciones-lista" id="listaTalles"></div>
+        </div>
+        <button class="btn-secundario" id="btnCerrarListasBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MODAL: BACKUP
+  ══════════════════════════════════════ -->
+  <div class="modal-overlay" id="modalBackup">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <span class="modal-titulo">💾 Copia de Seguridad</span>
+        <button class="btn-cerrar-modal" id="btnCerrarBackup">✕</button>
+      </div>
+      <div class="modal-cuerpo">
+        <button class="backup-opcion" id="btnExportar">
+          <div class="backup-icono-wrap verde">⬇️</div>
+          <div class="backup-texto">
+            <h3>Exportar datos</h3>
+            <p>Descarga un archivo con todos los datos para guardarlo de forma segura.</p>
+          </div>
+        </button>
+        <p class="backup-info" id="infoExportar"></p>
+
+        <button class="backup-opcion" id="btnImportar">
+          <div class="backup-icono-wrap naranja">⬆️</div>
+          <div class="backup-texto">
+            <h3>Importar datos</h3>
+            <p>Carga un archivo de backup. Los datos actuales serán reemplazados.</p>
+          </div>
+        </button>
+        <p class="backup-info" id="infoImportar"></p>
+
+        <input type="file" id="inputArchivo" accept=".json" style="display:none" />
+        <button class="btn-secundario" id="btnCerrarBackupBtn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ALERTA: ELIMINAR
+  ══════════════════════════════════════ -->
+  <div class="alerta-overlay" id="alertaEliminar">
+    <div class="alerta">
+      <div class="alerta-icono">🗑️</div>
+      <h3>Eliminar operario</h3>
+      <p>¿Estás seguro que querés eliminar esta operario? Esta acción no se puede deshacer.</p>
+      <div class="alerta-botones">
+        <button class="btn-alerta-confirmar rojo" id="alertaEliminarConfirmar">Sí, eliminar</button>
+        <button class="btn-alerta-cancelar"       id="alertaEliminarCancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       ALERTA: IMPORTAR
+  ══════════════════════════════════════ -->
+  <div class="alerta-overlay" id="alertaImportar">
+    <div class="alerta">
+      <div class="alerta-icono">⚠️</div>
+      <h3>Importar backup</h3>
+      <p>Esto reemplazará <strong>todos los datos actuales</strong> con los del archivo. ¿Continuar?</p>
+      <div class="alerta-botones">
+        <button class="btn-alerta-confirmar naranja" id="alertaImportarConfirmar">Sí, importar</button>
+        <button class="btn-alerta-cancelar"          id="alertaImportarCancelar">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+     ALERTA: REINICIAR CONTADORES
+  ══════════════════════════════════════ -->
+  <div class="alerta-overlay" id="alertaReiniciar">
+    <div class="alerta">
+      <div class="alerta-icono">🔄</div>
+      <h3>Reiniciar contadores</h3>
+      <p>Esto pondrá <strong>todos los contadores en cero</strong> para todas las operarios. Esta acción no se puede deshacer.</p>
+      <div class="alerta-botones">
+        <button class="btn-alerta-confirmar naranja" id="alertaReiniciarConfirmar">
+          Sí, reiniciar todo
+        </button>
+        <button class="btn-alerta-cancelar" id="alertaReiniciarCancelar">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════ -->
+  <script>
+    const CAMPOS_INT = [
+      { key: 'entregadoNuevo',   label: 'Entregado nuevo' },
+      { key: 'entregadoLavado', label: 'Entregado lavado' },
+      { key: 'noEntregado',   label: 'No Entregado' },
+      { key: 'recibidoOk',    label: 'Recibido Ok' },
+      { key: 'recibidoNoOk',  label: 'Recibido No Ok' },
+    ];
+
+    let operarios = JSON.parse(localStorage.getItem('operarios')) || [];
+    let sectores = JSON.parse(localStorage.getItem('sectores')) || [];
+    let talles   = JSON.parse(localStorage.getItem('talles'))   || [];
+
+    const guardaroperarios = () => localStorage.setItem('operarios', JSON.stringify(operarios));
+    const guardarSectores = () => localStorage.setItem('sectores', JSON.stringify(sectores));
+    const guardarTalles   = () => localStorage.setItem('talles',   JSON.stringify(talles));
+    const guardarTodo     = () => { guardaroperarios(); guardarSectores(); guardarTalles(); };
+
+    // ── TOAST ──
+    let toastTimer = null;
+    function mostrarToast(msg, tipo = '') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'visible ' + tipo;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.className = '', 3000);
+    }
+
+    // ── HEADER ──
+    function actualizarHeader() {
+      const total = operarios.length;
+      document.getElementById('subtituloHeader').textContent =
+        total === 0 ? 'Sin operarios cargados' :
+        total === 1 ? '1 operario cargado' : `${total} operarios cargados`;
+    }
+
+    // ── RENDERIZAR ──
+    let textoBusqueda = '';
+    // Guarda qué operarios tienen los contadores abiertos (por id)
+    let estadosExpandidos = {};
+
+    function renderizar() {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+      actualizarHeader();
+
+      const filtradas = operarios.filter(p =>
+        p.nombre.toLowerCase().includes(textoBusqueda) ||
+        p.sector.toLowerCase().includes(textoBusqueda)
+      );
+
+      if (filtradas.length === 0) {
+        lista.innerHTML = `
+          <div class="vacio-wrap">
+            <div class="vacio-icono">👤</div>
+            <div class="vacio-titulo">${textoBusqueda ? 'Sin resultados.' : 'No hay operarios cargados.'}</div>
+            <div class="vacio-subtitulo">${textoBusqueda ? 'Probá con otro término.' : 'Tocá Agregar para comenzar.'}</div>
+          </div>`;
+        return;
+      }
+
+      filtradas.forEach(operario => {
+        const index = operarios.indexOf(operario);
+        const card  = document.createElement('div');
+        const expandido = !!estadosExpandidos[operario.id];
+        card.className = 'card';
+
+        // ── Verificar si algún contador es mayor a cero ──
+        const tieneContadores = CAMPOS_INT.some(c => operario[c.key] > 0);
+        const badgeActivo = `<span 
+          class="card-indicador-activo" 
+          id="badge-${operario.id}"
+          style="display:${tieneContadores ? 'inline-flex' : 'none'}">
+          📊 Con datos
+        </span>`;
+
+        const contadoresHTML = CAMPOS_INT.map(campo => `
+          <div class="contador-row">
+            <span class="contador-label">${campo.label}</span>
+            <div class="contador-ctrl">
+              <button class="btn-cnt" onclick="cambiarValor(${index},'${campo.key}',-1)">−</button>
+              <span class="cnt-valor" id="val-${index}-${campo.key}">${operario[campo.key]}</span>
+              <button class="btn-cnt" onclick="cambiarValor(${index},'${campo.key}',1)">+</button>
+            </div>
+          </div>`).join('');
+
+        card.innerHTML = `
+          <div class="card-franja"></div>
+          <div class="card-cuerpo">
+            <div class="card-head">
+              <div>
+                <div class="card-nombre">${operario.nombre}${badgeActivo}</div>
+                <div class="card-tags">
+                  <span class="tag">📂 ${operario.sector}</span>
+                  <span class="tag talle">👕 ${operario.talle}</span>
+                </div>
+              </div>
+              <div class="card-acciones">
+                <button class="btn-card editar"   onclick="abrirEditar(${index})">✏️</button>
+                <button class="btn-card eliminar" onclick="confirmarEliminar(${index})">🗑️</button>
+              </div>
+            </div>
+
+            <!-- FILA TOGGLE -->
+            <div class="card-toggle-row" onclick="toggleContadores(${operario.id})">
+              <span class="toggle-label">${expandido ? '📊 Ocultar contadores' : '📊 Ver contadores'}</span>
+              <i class="toggle-arrow${expandido ? ' rotado' : ''}" id="arrow-${operario.id}">▼</i>
+            </div>
+
+            <!-- CONTADORES (colapsables) -->
+            <div class="contadores-wrap${expandido ? ' expandido' : ''}" id="contadores-wrap-${operario.id}">
+              <div class="contadores-grid">${contadoresHTML}</div>
+            </div>
+
+          </div>`;
+        lista.appendChild(card);
+      });
+    }
+
+    // ── BÚSQUEDA ──
+    document.getElementById('inputBuscar').addEventListener('input', e => {
+      textoBusqueda = e.target.value.trim().toLowerCase();
+      renderizar();
+    });
+
+    // ── CONTADORES ──
+    function cambiarValor(index, campo, delta) {
+      const nuevo = operarios[index][campo] + delta;
+      if (nuevo < 0) return;
+      operarios[index][campo] = nuevo;
+
+      // Actualizar número
+      const el = document.getElementById(`val-${index}-${campo}`);
+      if (el) el.textContent = nuevo;
+
+      // ✅ Actualizar badge en tiempo real
+      const operario = operarios[index];
+      const tieneContadores = CAMPOS_INT.some(c => operario[c.key] > 0);
+      const badge = document.getElementById(`badge-${operario.id}`);
+      if (badge) badge.style.display = tieneContadores ? 'inline-flex' : 'none';
+
+      guardaroperarios();
+    }
+
+    // ── SELECTS ──
+    function llenarSelect(id, array, seleccionado = '—') {
+      const sel = document.getElementById(id);
+      sel.innerHTML = '<option value="—">— Sin selección —</option>';
+      array.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        opt.textContent = item;
+        if (item === seleccionado) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    // ── MODALES ──
+    function abrirModal(id)  { document.getElementById(id).classList.add('activo'); }
+    function cerrarModal(id) { document.getElementById(id).classList.remove('activo'); }
+
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.classList.remove('activo');
+      });
+    });
+
+    // ── BOTÓN AGREGAR EN HEADER ──
+    document.getElementById('btnAgregar').addEventListener('click', () => {
+      document.getElementById('inputNombre').value = '';
+      llenarSelect('selectSector', sectores);
+      llenarSelect('selectTalle',  talles);
+      abrirModal('modaloperario');
+      setTimeout(() => document.getElementById('inputNombre').focus(), 350);
+    });
+
+    // ── BARRA INFERIOR ──
+    document.getElementById('navoperarios').addEventListener('click', () => {
+      cerrarModal('modalListas');
+      cerrarModal('modalBackup');
+    });
+
+    document.getElementById('navListas').addEventListener('click', () => {
+      cambiarTab('sector');
+      renderizarOpciones();
+      abrirModal('modalListas');
+    });
+
+    document.getElementById('navBackupNav').addEventListener('click', abrirModalBackup);
+
+    // ── MODAL AGREGAR ──
+    document.getElementById('btnCerraroperario').addEventListener('click',  () => cerrarModal('modaloperario'));
+    document.getElementById('btnCancelaroperario').addEventListener('click', () => cerrarModal('modaloperario'));
+
+    document.getElementById('btnGuardaroperario').addEventListener('click', () => {
+      const nombre = document.getElementById('inputNombre').value.trim();
+      const sector = document.getElementById('selectSector').value;
+      const talle  = document.getElementById('selectTalle').value;
+      if (!nombre) { mostrarToast('❌ El nombre es obligatorio', 'error'); return; }
+      operarios.push({
+        id: Date.now(), nombre, sector, talle,
+        entregadoNuevo: 0, entregadoLavado: 0,
+        noEntregado: 0, recibidoOk: 0, recibidoNoOk: 0,
+      });
+      guardaroperarios();
+      renderizar();
+      cerrarModal('modaloperario');
+      mostrarToast('✅ operario agregada', 'exito');
+    });
+
+    // ── MODAL EDITAR ──
+    let indexEditando = null;
+
+    function abrirEditar(index) {
+      indexEditando = index;
+      const p = operarios[index];
+      document.getElementById('editNombre').value = p.nombre;
+      llenarSelect('editSector', sectores, p.sector);
+      llenarSelect('editTalle',  talles,   p.talle);
+      abrirModal('modalEditar');
+      setTimeout(() => document.getElementById('editNombre').focus(), 350);
+    }
+
+    document.getElementById('btnCerrarEditar').addEventListener('click',  () => { indexEditando = null; cerrarModal('modalEditar'); });
+    document.getElementById('btnCancelarEditar').addEventListener('click', () => { indexEditando = null; cerrarModal('modalEditar'); });
+
+    document.getElementById('btnGuardarEditar').addEventListener('click', () => {
+      const nombre = document.getElementById('editNombre').value.trim();
+      const sector = document.getElementById('editSector').value;
+      const talle  = document.getElementById('editTalle').value;
+      if (!nombre) { mostrarToast('❌ El nombre es obligatorio', 'error'); return; }
+      operarios[indexEditando].nombre = nombre;
+      operarios[indexEditando].sector = sector;
+      operarios[indexEditando].talle  = talle;
+      guardaroperarios();
+      renderizar();
+      indexEditando = null;
+      cerrarModal('modalEditar');
+      mostrarToast('✅ Datos actualizados', 'exito');
+    });
+
+    // ── MODAL LISTAS ──
+    document.getElementById('btnCerrarListas').addEventListener('click',    () => cerrarModal('modalListas'));
+    document.getElementById('btnCerrarListasBtn').addEventListener('click', () => cerrarModal('modalListas'));
+
+    function cambiarTab(tab) {
+      ['sector','talle'].forEach(t => {
+        const nombre = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById('tab'   + nombre).classList.toggle('activo', t === tab);
+        document.getElementById('panel' + nombre).classList.toggle('activo', t === tab);
+      });
+      renderizarOpciones();
+    }
+
+    function renderizarOpciones() {
+      renderizarListaOpciones('sector', sectores, 'listaSectores');
+      renderizarListaOpciones('talle',  talles,   'listaTalles');
+    }
+
+    function renderizarListaOpciones(tipo, array, contenedorId) {
+      const c = document.getElementById(contenedorId);
+      c.innerHTML = '';
+      if (array.length === 0) {
+        c.innerHTML = '<p class="sin-opciones">No hay opciones guardadas.</p>';
+        return;
+      }
+      array.forEach((valor, i) => {
+        const item = document.createElement('div');
+        item.className = 'opcion-item';
+        item.innerHTML = `
+          <span>${valor}</span>
+          <button class="btn-quitar-opcion" onclick="quitarOpcion('${tipo}',${i})">✕</button>`;
+        c.appendChild(item);
+      });
+    }
+
+    function agregarOpcion(tipo) {
+      const inputId = tipo === 'sector' ? 'inputNuevoSector' : 'inputNuevoTalle';
+      const input   = document.getElementById(inputId);
+      const valor   = input.value.trim();
+      if (!valor) { input.focus(); return; }
+      if (tipo === 'sector') {
+        if (sectores.includes(valor)) { mostrarToast('❌ Ese sector ya existe', 'error'); return; }
+        sectores.push(valor); guardarSectores();
+      } else {
+        if (talles.includes(valor)) { mostrarToast('❌ Ese talle ya existe', 'error'); return; }
+        talles.push(valor); guardarTalles();
+      }
+      input.value = '';
+      renderizarOpciones();
+      mostrarToast('✅ Opción agregada', 'exito');
+    }
+
+    function quitarOpcion(tipo, index) {
+      if (tipo === 'sector') { sectores.splice(index, 1); guardarSectores(); }
+      else                   { talles.splice(index, 1);   guardarTalles();   }
+      renderizarOpciones();
+    }
+
+    document.getElementById('inputNuevoSector').addEventListener('keydown', e => { if (e.key==='Enter') agregarOpcion('sector'); });
+    document.getElementById('inputNuevoTalle').addEventListener('keydown',  e => { if (e.key==='Enter') agregarOpcion('talle'); });
+
+    // ── BACKUP ──
+    function abrirModalBackup() {
+      document.getElementById('infoExportar').textContent =
+        `${operarios.length} operario(s) · ${sectores.length} sector(es) · ${talles.length} talle(s)`;
+      document.getElementById('infoImportar').textContent = '';
+      abrirModal('modalBackup');
+    }
+
+    document.getElementById('btnBackup').addEventListener('click', abrirModalBackup);
+    document.getElementById('btnCerrarBackup').addEventListener('click',    () => cerrarModal('modalBackup'));
+    document.getElementById('btnCerrarBackupBtn').addEventListener('click', () => cerrarModal('modalBackup'));
+
+    document.getElementById('btnExportar').addEventListener('click', () => {
+      const datos = {
+        version: 1,
+        fechaExportacion: new Date().toISOString(),
+        operarios,
+        sectores,
+        talles
+      };
+      const blob  = new Blob([JSON.stringify(datos, null, 2)], { type: 'application/json' });
+      const url   = URL.createObjectURL(blob);
+      const fecha = new Date().toISOString().slice(0, 10);
+      const link  = document.createElement('a');
+      link.href     = url;
+      link.download = `backup-operarios-${fecha}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('✅ Backup descargado', 'exito');
+    });
+
+    document.getElementById('btnImportar').addEventListener('click', () => {
+      document.getElementById('inputArchivo').value = '';
+      document.getElementById('inputArchivo').click();
+    });
+
+    let datosImportadosPendientes = null;
+
+    document.getElementById('inputArchivo').addEventListener('change', e => {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
+      if (!archivo.name.endsWith('.json')) { mostrarToast('❌ El archivo debe ser .json', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = evt => {
+        try {
+          const datos = JSON.parse(evt.target.result);
+          if (!datos.operarios || !datos.sectores || !datos.talles) throw new Error();
+          datosImportadosPendientes = datos;
+          document.getElementById('infoImportar').textContent =
+            `Archivo: ${archivo.name} — ${datos.operarios.length} operario(s)`;
+          abrirModal('alertaImportar');
+        } catch { mostrarToast('❌ Archivo inválido', 'error'); }
+      };
+      reader.readAsText(archivo);
+    });
+
+    document.getElementById('alertaImportarCancelar').addEventListener('click', () => {
+      datosImportadosPendientes = null;
+      cerrarModal('alertaImportar');
+    });
+
+    document.getElementById('alertaImportarConfirmar').addEventListener('click', () => {
+      if (!datosImportadosPendientes) return;
+      operarios = datosImportadosPendientes.operarios;
+      sectores = datosImportadosPendientes.sectores;
+      talles   = datosImportadosPendientes.talles;
+      guardarTodo();
+      renderizar();
+      datosImportadosPendientes = null;
+      cerrarModal('alertaImportar');
+      cerrarModal('modalBackup');
+      mostrarToast('✅ Datos importados correctamente', 'exito');
+    });
+
+    // ── ELIMINAR ──
+    let indexAEliminar = null;
+
+    function confirmarEliminar(index) {
+      indexAEliminar = index;
+      abrirModal('alertaEliminar');
+    }
+
+    document.getElementById('alertaEliminarCancelar').addEventListener('click', () => {
+      indexAEliminar = null;
+      cerrarModal('alertaEliminar');
+    });
+
+    document.getElementById('alertaEliminarConfirmar').addEventListener('click', () => {
+      if (indexAEliminar !== null) {
+        operarios.splice(indexAEliminar, 1);
+        guardaroperarios();
+        renderizar();
+        indexAEliminar = null;
+        mostrarToast('🗑️ operario eliminada', '');
+      }
+      cerrarModal('alertaEliminar');
+    });
+
+    function toggleContadores(id) {
+      estadosExpandidos[id] = !estadosExpandidos[id];
+
+      const wrap  = document.getElementById(`contadores-wrap-${id}`);
+      const arrow = document.getElementById(`arrow-${id}`);
+      const expandido = estadosExpandidos[id];
+
+      wrap.classList.toggle('expandido', expandido);
+      arrow.classList.toggle('rotado',   expandido);
+
+      const label = wrap.previousElementSibling.querySelector('.toggle-label');
+      label.textContent = expandido ? '📊 Ocultar contadores' : '📊 Ver contadores';
+    }
+
+    // ── REINICIAR CONTADORES ──
+    document.getElementById('btnReiniciar').addEventListener('click', () => {
+      if (operarios.length === 0) {
+        mostrarToast('⚠️ No hay operarios cargados', '');
+        return;
+      }
+      abrirModal('alertaReiniciar');
+    });
+
+    document.getElementById('alertaReiniciarCancelar').addEventListener('click', () => {
+      cerrarModal('alertaReiniciar');
+    });
+
+    document.getElementById('alertaReiniciarConfirmar').addEventListener('click', () => {
+      operarios.forEach(p => {
+        CAMPOS_INT.forEach(campo => {
+          p[campo.key] = 0;
+        });
+      });
+      guardaroperarios();
+      renderizar();
+      cerrarModal('alertaReiniciar');
+      mostrarToast('🔄 Contadores reiniciados', 'exito');
+    });
+
+    // ══ DESCARGAR LISTA ══
+    function generarTextoPlano() {
+      const fecha = new Date().toLocaleDateString('es-AR', {
+        year: 'numeric', month: 'long', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+
+      // ✅ Filtrar solo operarios con al menos un contador > 0
+      const operariosActivas = operarios.filter(p =>
+        CAMPOS_INT.some(c => p[c.key] > 0)
+      );
+
+      let txt  = `LISTA DE OPERARIOS\n`;
+      txt     += `Fecha: ${fecha}\n`;
+      txt     += `Total: ${operariosActivas.length} operario(s) con datos\n`;  // ✅ refleja el filtro
+      txt     += `${'─'.repeat(38)}\n\n`;
+
+      if (operariosActivas.length === 0) {
+        txt += 'No hay operarios con contadores activos.\n';
+        return txt;
+      }
+
+      operariosActivas.forEach((p, i) => {
+        txt += `${i + 1}. ${p.nombre}\n`;
+        txt += `   Sector: ${p.sector}  |  Talle: ${p.talle}\n`;
+        CAMPOS_INT.forEach(c => {
+          const label = (c.label + ':').padEnd(24);
+          txt += `   ${label} ${p[c.key]}\n`;
+        });
+        txt += '\n';
+      });
+
+      return txt;
+    }
+
+    document.getElementById('btnDescargar').addEventListener('click', () => {
+      const operariosActivas = operarios.filter(p =>
+        CAMPOS_INT.some(c => p[c.key] > 0)
+      );
+
+      // ✅ Aviso específico según el caso
+      if (operarios.length === 0) {
+        mostrarToast('⚠️ No hay operarios cargadas', '');
+        return;
+      }
+      if (operariosActivas.length === 0) {
+        mostrarToast('⚠️ Ninguna operario tiene contadores activos', '');
+        return;
+      }
+
+      const texto  = generarTextoPlano();
+      const fecha  = new Date().toISOString().slice(0, 10);
+      const blob   = new Blob([texto], { type: 'text/plain;charset=utf-8' });
+      const url    = URL.createObjectURL(blob);
+      const link   = document.createElement('a');
+      link.href     = url;
+      link.download = `operarios-${fecha}.txt`;
+      link.click();
+      URL.revokeObjectURL(url);
+      mostrarToast('📄 Archivo descargado', 'exito');
+    });
+
+    // ── INICIO ──
+    renderizar();
+  </script>
+</body>
+</html>
